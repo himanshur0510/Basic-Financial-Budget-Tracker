@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanceOS | Professional Group Project</title>
+    <style>
+        :root {
+            --primary-color: #4834d4;
+            --primary-light: #686de0;
+            --income-color: #2ecc71;
+            --expense-color: #eb4d4b;
+            --warning-color: #f1c40f;
+            --dark-bg: #130f40;
+            --light-bg: #f5f6fa;
+            --glass: rgba(255, 255, 255, 0.9);
+            --card-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--light-bg);
+            color: #2f3640;
+            overflow-x: hidden;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .auth-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary-color), var(--dark-bg));
+        }
+
+        .auth-container {
+            background: var(--glass);
+            padding: 40px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: var(--card-shadow);
+            backdrop-filter: blur(4px);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .auth-header h1 {
+            color: var(--primary-color);
+            font-size: 2em;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #dcdde1;
+            border-radius: 10px;
+            font-size: 1em;
+            outline: none;
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary-color);
+            background: #fff;
+        }
+
+        .validation-msg {
+            font-size: 0.75em;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .error {
+            color: var(--expense-color);
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1em;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .auth-btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .toggle-text {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.9em;
+        }
+
+        .toggle-text a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .dashboard-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: var(--dark-bg);
+            color: white;
+            padding: 30px 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-brand {
+            padding: 0 30px;
+            margin-bottom: 50px;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .nav-item {
+            padding: 15px 30px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            border-left: 5px solid var(--primary-light);
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 40px;
+            background: var(--light-bg);
+            overflow-y: auto;
+        }
+
+        .user-welcome {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .logout-btn {
+            background: var(--expense-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+
+        .summary-card h3 {
+            font-size: 0.85em;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .summary-card p {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .warning-box {
+            background: var(--warning-color);
+            color: #34495e;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            display: none;
+            border-left: 10px solid #d35400;
+        }
+
+        .tracker-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 15px;
+            margin-bottom: 30px;
+            align-items: flex-end;
+        }
+
+        .transaction-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .transaction-table th {
+            text-align: left;
+            padding: 15px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #eee;
+        }
+
+        .transaction-table td {
+            padding: 15px;
+            border-bottom: 1px solid #f1f1f1;
+        }
+
+        .type-pill {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75em;
+            font-weight: bold;
+            color: white;
+        }
+
+        .pill-income {
+            background: var(--income-color);
+        }
+
+        .pill-expense {
+            background: var(--expense-color);
+        }
+
+        .delete-icon {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2em;
+            color: #b2bec3;
+        }
+
+        .delete-icon:hover {
+            color: var(--expense-color);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- REGISTRATION VIEW -->
+    <div id="view-register" class="auth-wrapper">
+        <div class="auth-container">
+            <div class="auth-header">
+                <h1>FinanceOS</h1>
+                <p>Register Your Account</p>
+            </div>
+            <div class="input-group">
+                <label>Username</label>
+                <input type="text" id="reg-username" oninput="checkRegistrationValid()">
+                <div id="v-user" class="validation-msg error">Min 5 characters.</div>
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" id="reg-password" oninput="checkRegistrationValid()">
+                <div id="v-pass" class="validation-msg error">6 chars + 1 number.</div>
+            </div>
+            <div class="input-group">
+                <label>Budget (₹)</label>
+                <input type="number" id="reg-budget" oninput="checkRegistrationValid()">
+            </div>
+            <button id="btn-register" class="auth-btn" disabled onclick="processRegistration()">Create Account</button>
+            <div class="toggle-text">
+                Already have an account? <a href="#" onclick="switchPage('view-login')">Login Now</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOGIN VIEW -->
+    <div id="view-login" class="auth-wrapper hidden">
+        <div class="auth-container">
+            <div class="auth-header">
+                <h1>FinanceOS</h1>
+                <p>Sign In</p>
+            </div>
+            <div class="input-group">
+                <label>Username</label>
+                <input type="text" id="login-username">
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" id="login-password">
+            </div>
+            <button class="auth-btn" onclick="processLogin()">Login</button>
+            <div class="toggle-text">
+                New user? <a href="#" onclick="switchPage('view-register')">Register here</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- DASHBOARD VIEW -->
+    <div id="view-dashboard" class="dashboard-wrapper hidden">
+        <div class="sidebar">
+            <div class="sidebar-brand">FinanceOS</div>
+            <div class="nav-item active">Dashboard</div>
+        </div>
+        <div class="main-content">
+            <div class="user-welcome">
+                <div>
+                    <h2>Hello, <span id="display-name" style="color: var(--primary-color);"></span>!</h2>
+                    <p>Financial Overview</p>
+                </div>
+                <button class="logout-btn" onclick="processLogout()">Logout</button>
+            </div>
+            <div id="budget-warning" class="warning-box">
+                <strong>Warning!</strong> Spending exceeds your ₹<span id="warn-budget-val"></span> budget.
+            </div>
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <h3>Balance</h3>
+                    <p id="stat-balance">₹0.00</p>
+                </div>
+                <div class="summary-card">
+                    <h3>Income</h3>
+                    <p id="stat-income" style="color: var(--income-color);">₹0.00</p>
+                </div>
+                <div class="summary-card">
+                    <h3>Expense</h3>
+                    <p id="stat-expense" style="color: var(--expense-color);">₹0.00</p>
+                </div>
+            </div>
+            <div class="tracker-section">
+                <div class="form-row">
+                    <div class="input-group" style="margin:0"><label>Title</label><input type="text" id="tx-title">
+                    </div>
+                    <div class="input-group" style="margin:0"><label>Amount</label><input type="number" id="tx-amount">
+                    </div>
+                    <div class="input-group" style="margin:0">
+                        <label>Type</label>
+                        <select id="tx-type"
+                            style="width:100%; padding:11px; border-radius:10px; border:2px solid #eee;">
+                            <option value="income">Income (+)</option>
+                            <option value="expense">Expense (-)</option>
+                        </select>
+                    </div>
+                    <button class="auth-btn" style="width:auto; padding: 12px 25px;"
+                        onclick="addTransaction()">Add</button>
+                </div>
+                <table class="transaction-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Type</th>
+                            <th>Amount</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tx-list"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="./main.js"></script>
+
+    <script>
+
+        // ADDED USER HERE: admin123 / pass123
+        var usersDatabase = [
+            {
+                username: "admin123",
+                password: "pass123",
+                budget: 10000,
+                transactions: [
+                    { id: 1, title: "Initial Bonus", amount: 2000, type: "income" },
+                    { id: 2, title: "Project Tooling", amount: 500, type: "expense" }
+                ]
+            },
+            { username: "test123", password: "sample123", budget: 5000, transactions: [] }
+        ];
+
+        var currentUser = null;
+
+        // 1. NAVIGATION
+        function switchPage(pageId) {
+            document.getElementById('view-register').classList.add('hidden');
+            document.getElementById('view-login').classList.add('hidden');
+            document.getElementById('view-dashboard').classList.add('hidden');
+            document.getElementById(pageId).classList.remove('hidden');
+        }
+
+        // 2. REGISTRATION
+        function checkRegistrationValid() {
+            var u = document.getElementById('reg-username').value;
+            var p = document.getElementById('reg-password').value;
+            var b = document.getElementById('reg-budget').value;
+            var btn = document.getElementById('btn-register');
+
+            var isUserOk = u.length >= 5;
+            var isPassOk = p.length >= 6 && /\d/.test(p);
+            var isBudgetOk = b !== "" && parseFloat(b) > 0;
+
+            document.getElementById('v-user').style.display = (u.length > 0 && !isUserOk) ? "block" : "none";
+            document.getElementById('v-pass').style.display = (p.length > 0 && !isPassOk) ? "block" : "none";
+            btn.disabled = !(isUserOk && isPassOk && isBudgetOk);
+        }
+
+        function processRegistration() {
+            var u = document.getElementById('reg-username').value;
+            var p = document.getElementById('reg-password').value;
+            var b = document.getElementById('reg-budget').value;
+
+            var exists = usersDatabase.find(user => user.username === u);
+            if (exists) {
+                alert("User exists in the array database!");
+                return;
+            }
+
+            usersDatabase.push({
+                username: u,
+                password: p,
+                budget: parseFloat(b),
+                transactions: []
+            });
+
+            alert("Registration Success! Account saved in JS Array.");
+            switchPage('view-login');
+        }
+
+        // 3. LOGIN
+        function processLogin() {
+            var u = document.getElementById('login-username').value;
+            var p = document.getElementById('login-password').value;
+
+            var userMatch = usersDatabase.find(user => user.username === u && user.password === p);
+
+            if (userMatch) {
+                currentUser = userMatch;
+                initDashboard();
+            } else {
+                alert("Invalid Credentials! Note: Arrays reset if you restart the app.");
+            }
+        }
+
+        // 4. DASHBOARD ENGINE
+        function initDashboard() {
+            switchPage('view-dashboard');
+            document.getElementById('display-name').innerText = currentUser.username;
+            document.getElementById('warn-budget-val').innerText = currentUser.budget.toFixed(2);
+            refreshUI();
+        }
+
+        function addTransaction() {
+            var t = document.getElementById('tx-title').value;
+            var a = parseFloat(document.getElementById('tx-amount').value);
+            var type = document.getElementById('tx-type').value;
+
+            if (!t || isNaN(a)) return;
+
+            currentUser.transactions.push({
+                id: Date.now(),
+                title: t,
+                amount: a,
+                type: type
+            });
+
+            document.getElementById('tx-title').value = "";
+            document.getElementById('tx-amount').value = "";
+            refreshUI();
+        }
+
+        function deleteTransaction(id) {
+            currentUser.transactions = currentUser.transactions.filter(t => t.id !== id);
+            refreshUI();
+        }
+
+        function refreshUI() {
+            var list = document.getElementById('tx-list');
+            list.innerHTML = "";
+            var inc = 0, exp = 0;
+
+            currentUser.transactions.forEach(item => {
+                if (item.type === "income") inc += item.amount;
+                else exp += item.amount;
+
+                var tr = document.createElement('tr');
+
+                tr.innerHTML = `<td>${item.title}</td>
+                            <td><span class="type-pill ${item.type === 'income' ? 'pill-income' : 'pill-expense'}">${item.type.toUpperCase()}</span></td>
+                            <td>₹${item.amount.toFixed(2)}</td>
+                            <td><button class="delete-icon" onclick="deleteTransaction(${item.id})">🗑️</button></td>`;
+                list.appendChild(tr);
+            });
+
+            document.getElementById('stat-income').innerText = "₹" + inc.toFixed(2);
+            document.getElementById('stat-expense').innerText = "₹" + exp.toFixed(2);
+            document.getElementById('stat-balance').innerText = "₹" + (inc - exp).toFixed(2);
+            document.getElementById('budget-warning').style.display = (exp > currentUser.budget) ? "block" : "none";
+        }
+
+        function processLogout() {
+            currentUser = null;
+            switchPage('view-login');
+        }
+    </script>
+</body>
+
+</html>
